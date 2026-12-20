@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VHX CUP — 공식 발로란트 대회 웹사이트</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        'vhx-navy': '#0f172a',
+                        'vhx-dark': '#080d1a',
+                        'vhx-card': '#131d33',
+                        'vhx-border': '#24324f',
+                        'vhx-pink': '#d49bb3',
+                        'vhx-blue': '#97c1dc',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #080d1a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .vhx-border-glow:hover {
+            border-color: rgba(212, 155, 179, 0.6);
+            box-shadow: 0 0 20px rgba(151, 193, 220, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-vhx-pink selection:text-vhx-navy">
+
+    <!-- ==================== 상단 네비게이션 ==================== -->
+    <header class="sticky top-0 z-50 bg-vhx-navy/90 backdrop-blur-md border-b border-vhx-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- 로고 -->
+                <button onclick="switchTab('home')" class="flex items-center gap-3 focus:outline-none group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-vhx-pink to-vhx-blue flex items-center justify-center shadow-lg shadow-vhx-pink/20 group-hover:scale-105 transition-transform">
+                        <span class="font-black text-vhx-navy text-lg tracking-tighter">VX</span>
+                    </div>
+                    <div class="text-left">
+                        <div class="font-black text-xl tracking-tight text-white leading-none">
+                            VHX <span class="text-vhx-pink">CUP</span>
+                        </div>
+                        <div class="text-[10px] font-bold tracking-widest text-vhx-blue uppercase mt-0.5">VALORANT TOURNAMENT</div>
+                    </div>
+                </button>
+
+                <!-- 데스크톱 메뉴 -->
+                <nav class="hidden md:flex items-center space-x-1 lg:space-x-2">
+                    <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-bold text-white bg-white/10 transition-all">홈</button>
+                    <button onclick="switchTab('teams')" id="nav-teams" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white hover:bg-white/5 transition-all">팀 목록</button>
+                    <button onclick="switchTab('myteam')" id="nav-myteam" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white hover:bg-white/5 transition-all">내 팀 보기</button>
+                    <button onclick="switchTab('players')" id="nav-players" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white hover:bg-white/5 transition-all">선수 목록</button>
+                    <button onclick="switchTab('recruit')" id="nav-recruit" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white hover:bg-white/5 transition-all">LFT / 모집</button>
+                    <button onclick="switchTab('scrim')" id="nav-scrim" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-bold text-slate-300 hover:text-white hover:bg-white/5 transition-all">스크림</button>
+                </nav>
+
+                <!-- 우측 CTA 버튼 및 모바일 메뉴 버튼 -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- 로그인 상태 표시 / 버튼 (JS 제어) -->
+                    <div id="auth-header-area" class="flex items-center gap-2">
+                        <button onclick="openAuthModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-vhx-card border border-vhx-border text-slate-200 font-bold text-xs hover:border-vhx-blue transition-all">
+                            <i class="fa-solid fa-right-to-bracket text-vhx-blue"></i>
+                            <span>로그인</span>
+                        </button>
+                    </div>
+                    <button onclick="switchTab('register')" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-extrabold text-sm hover:opacity-90 transition-all shadow-lg shadow-vhx-pink/20">
+                        <i class="fa-solid fa-pen-nib"></i>
+                        <span>등록 / 팀 생성</span>
+                    </button>
+                    <!-- 모바일 햄버거 버튼 -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl" id="mobile-menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 모바일 드롭다운 메뉴 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-vhx-navy border-b border-vhx-border px-4 pt-2 pb-4 space-y-1">
+            <button onclick="switchTab('home'); toggleMobileMenu();" class="block w-full text-left px-4 py-3 rounded-lg text-sm font-bold text-white bg-white/10">홈</button>
+            <button onclick="switchTab('teams'); toggleMobileMenu();" class="block w-full text-left px-4 py-3 rounded-lg text-sm font-bold text-slate-300 hover:bg-white/5">팀 목록</button>
+            <button onclick="switchTab('myteam'); toggleMobileMenu();" class="block w-full text-left px-4 py-3 rounded-lg text-sm font-bold text-slate-300 hover:bg-white/5">내 팀 보기</button>
+            <button onclick="switchTab('players'); toggleMobileMenu();" class="block w-full text-left px-4 py-3 rounded-lg text-sm font-bold text-slate-300 hover:bg-white/5">선수 목록</button>
+            <button onclick="switchTab('recruit'); toggleMobileMenu();" class="block w-full text-left px-4 py-3 rounded-lg text-sm font-bold text-slate-300 hover:bg-white/5">LFT / 팀원 모집</button>
+            <button onclick="switchTab('scrim'); toggleMobileMenu();" class="block w-full text-left px-4 py-3 rounded-lg text-sm font-bold text-slate-300 hover:bg-white/5">스크림 매칭</button>
+            <button onclick="switchTab('register'); toggleMobileMenu();" class="block w-full text-center mt-2 px-4 py-3 rounded-lg bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-extrabold text-sm">선수 등록 / 팀 생성</button>
+        </div>
+    </header>
+
+    <!-- ==================== 메인 컨텐츠 ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+
+        <!-- ==================== 1. 홈 (HOME) 탭 ==================== -->
+        <section id="tab-home" class="tab-content active space-y-12">
+            <!-- 히어로 배너 -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-vhx-navy via-[#17213a] to-[#1e1b30] border border-vhx-border p-8 sm:p-12 lg:p-16 text-center shadow-2xl">
+                <div class="absolute -top-24 -left-24 w-72 h-72 bg-vhx-pink/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-vhx-blue/15 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-3xl mx-auto space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-vhx-blue tracking-widest uppercase">
+                        <span class="w-2 h-2 rounded-full bg-vhx-pink animate-pulse"></span>
+                        2027. 01. 23 — 02. 21
+                    </div>
+                    <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight">
+                        THE NEXT STAGE<br>
+                        <span class="bg-gradient-to-r from-vhx-pink to-vhx-blue bg-clip-text text-transparent">VHX CUP</span>
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        나이제한 없음 · 3개 등급제(ROA / ITR / TOB)로 진행되는 공식 발로란트 커뮤니티 토너먼트.<br class="hidden sm:block">
+                        지금 선수를 등록하고 팀을 생성하거나 코드로 합류해 우승에 도전하세요!
+                    </p>
+
+                    <!-- 실시간 카운트다운 -->
+                    <div class="grid grid-cols-4 gap-2 sm:gap-4 max-w-md mx-auto pt-2">
+                        <div class="bg-vhx-dark/70 border border-vhx-border rounded-xl p-3">
+                            <div id="cd-days" class="text-2xl sm:text-3xl font-black text-white">00</div>
+                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">DAYS</div>
+                        </div>
+                        <div class="bg-vhx-dark/70 border border-vhx-border rounded-xl p-3">
+                            <div id="cd-hours" class="text-2xl sm:text-3xl font-black text-vhx-pink">00</div>
+                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">HOURS</div>
+                        </div>
+                        <div class="bg-vhx-dark/70 border border-vhx-border rounded-xl p-3">
+                            <div id="cd-mins" class="text-2xl sm:text-3xl font-black text-vhx-blue">00</div>
+                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">MINS</div>
+                        </div>
+                        <div class="bg-vhx-dark/70 border border-vhx-border rounded-xl p-3">
+                            <div id="cd-secs" class="text-2xl sm:text-3xl font-black text-white">00</div>
+                            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">SECS</div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-3 pt-4">
+                        <button onclick="switchTab('register')" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-sm hover:opacity-95 transition-all shadow-lg shadow-vhx-pink/20">
+                            선수 등록 / 팀 생성
+                        </button>
+                        <a href="https://esports.sooplive.com/gggl/tournament/yoontantan/3145" target="_blank" rel="noopener noreferrer" class="px-7 py-3.5 rounded-xl bg-white/10 border border-white/15 text-white font-bold text-sm hover:bg-white/20 transition-all">
+                            <i class="fa-solid fa-up-right-from-square mr-1.5 text-vhx-blue"></i>SOOP GGGL 신청
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 핵심 지표 카드 -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-vhx-card border border-vhx-border rounded-2xl p-5 space-y-1">
+                    <div class="text-xs font-bold text-slate-400 uppercase">총 상금</div>
+                    <div class="text-2xl font-black text-vhx-pink">추후 공개</div>
+                    <div class="text-xs text-slate-400">TBD (업데이트 예정)</div>
+                </div>
+                <div class="bg-vhx-card border border-vhx-border rounded-2xl p-5 space-y-1">
+                    <div class="text-xs font-bold text-slate-400 uppercase">참가비</div>
+                    <div class="text-2xl font-black text-white">5,000원</div>
+                    <div class="text-xs text-slate-400">팀별 기준 · 나이제한 없음</div>
+                </div>
+                <div class="bg-vhx-card border border-vhx-border rounded-2xl p-5 space-y-1">
+                    <div class="text-xs font-bold text-slate-400 uppercase">대회 기간</div>
+                    <div class="text-2xl font-black text-vhx-blue">01.23 ~ 02.21</div>
+                    <div class="text-xs text-slate-400">예선전 ~ 그랜드 파이널</div>
+                </div>
+                <a href="https://discord.gg/xPTQfBvJH" target="_blank" rel="noopener noreferrer" class="bg-vhx-card border border-vhx-border rounded-2xl p-5 space-y-1 vhx-border-glow transition-all block">
+                    <div class="text-xs font-bold text-slate-400 uppercase">공식 문의</div>
+                    <div class="text-2xl font-black text-white flex items-center gap-2"><i class="fa-brands fa-discord text-vhx-blue"></i>디스코드</div>
+                    <div class="text-xs text-vhx-pink font-bold">서버 바로가기 →</div>
+                </a>
+            </div>
+
+            <!-- 3개 등급제 안내 -->
+            <div class="space-y-4">
+                <div class="flex items-end justify-between border-b border-vhx-border pb-3">
+                    <div>
+                        <div class="text-xs font-bold text-vhx-pink tracking-widest uppercase">DIVISIONS</div>
+                        <h2 class="text-2xl font-black text-white">VHX CUP 3개 등급제 안내</h2>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="bg-vhx-card border border-vhx-pink/40 rounded-2xl p-6 space-y-3 vhx-border-glow transition-all">
+                        <span class="inline-block px-3 py-1 rounded-full bg-vhx-pink/20 text-vhx-pink text-xs font-black">1. ROA 등급</span>
+                        <h3 class="text-xl font-black text-white">레디언트 1명 이상</h3>
+                        <p class="text-sm text-slate-400">최상위 실력자들이 맞붙는 메인 디비전. 팀 내 레디언트 티어 선수가 1명 이상 포함된 팀이 참가합니다.</p>
+                    </div>
+                    <div class="bg-vhx-card border border-vhx-blue/40 rounded-2xl p-6 space-y-3 vhx-border-glow transition-all">
+                        <span class="inline-block px-3 py-1 rounded-full bg-vhx-blue/20 text-vhx-blue text-xs font-black">2. ITR 등급</span>
+                        <h3 class="text-xl font-black text-white">불멸 · 초월자 전용</h3>
+                        <p class="text-sm text-slate-400">치열한 전략과 교전이 펼쳐지는 디비전. 팀원 전원이 불멸 및 초월자 티어로만 구성된 팀이 참가합니다.</p>
+                    </div>
+                    <div class="bg-vhx-card border border-white/20 rounded-2xl p-6 space-y-3 vhx-border-glow transition-all">
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-white text-xs font-black">3. TOB 등급</span>
+                        <h3 class="text-xl font-black text-white">초월 최대 1명 · 평균 플래 이하</h3>
+                        <p class="text-sm text-slate-400">누구나 부담 없이 즐기는 챌린지 디비전. 초월자 최대 1명, 팀 평균 티어 플래티넘 이하 조건을 만족해야 합니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. 대회 일정 (SCHEDULE) 탭 ==================== -->
+        <section id="tab-schedule" class="tab-content space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-vhx-border pb-6">
+                <div>
+                    <div class="text-xs font-bold text-vhx-blue tracking-widest uppercase mb-1">MATCH SCHEDULE</div>
+                    <h2 class="text-3xl font-black text-white">대회 일정</h2>
+                    <p class="text-slate-400 text-sm mt-1">1월 23일 개막전부터 2월 21일 결승전까지의 주요 일정입니다.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="renderSchedule('all')" class="sch-filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-vhx-pink text-vhx-navy transition-all" data-stage="all">전체</button>
+                    <button onclick="renderSchedule('예선')" class="sch-filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-vhx-card text-slate-300 border border-vhx-border hover:text-white transition-all" data-stage="예선">예선전</button>
+                    <button onclick="renderSchedule('본선')" class="sch-filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-vhx-card text-slate-300 border border-vhx-border hover:text-white transition-all" data-stage="본선">본선 / 플레이오프</button>
+                    <button onclick="renderSchedule('결승')" class="sch-filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-vhx-card text-slate-300 border border-vhx-border hover:text-white transition-all" data-stage="결승">결승전</button>
+                </div>
+            </div>
+            <div id="schedule-list" class="grid grid-cols-1 gap-4"></div>
+        </section>
+
+        <!-- ==================== 2. 팀 목록 (TEAMS) 탭 ==================== -->
+        <section id="tab-teams" class="tab-content space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-vhx-border pb-6">
+                <div>
+                    <div class="text-xs font-bold text-vhx-pink tracking-widest uppercase mb-1">PARTICIPATING TEAMS</div>
+                    <h2 class="text-3xl font-black text-white">참가 팀 목록</h2>
+                    <p class="text-slate-400 text-sm mt-1">등록된 팀이 실시간으로 표시됩니다.</p>
+                </div>
+                <button onclick="switchTab('register'); switchRegSubTab('create-team');" class="px-5 py-2.5 rounded-lg bg-vhx-blue text-vhx-navy font-extrabold text-xs hover:opacity-90 transition-all">
+                    <i class="fa-solid fa-plus mr-1"></i> 새 팀 생성하기
+                </button>
+            </div>
+            <div id="teams-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- ==================== 2-1. 내 팀 보기 (MY TEAM) 탭 ==================== -->
+        <section id="tab-myteam" class="tab-content space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-vhx-border pb-6">
+                <div>
+                    <div class="text-xs font-bold text-vhx-blue tracking-widest uppercase mb-1">MY TEAM ROSTER</div>
+                    <h2 class="text-3xl font-black text-white">내 팀 보기</h2>
+                    <p class="text-slate-400 text-sm mt-1">내가 생성하거나 가입한 팀의 가입 코드(0001~9999)와 소속 선수 명단을 확인합니다.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchTab('register'); switchRegSubTab('create-team');" class="px-4 py-2.5 rounded-lg bg-vhx-pink text-vhx-navy font-extrabold text-xs hover:opacity-90 transition-all">
+                        <i class="fa-solid fa-plus mr-1"></i> 팀 생성
+                    </button>
+                    <button onclick="switchTab('register'); switchRegSubTab('join-team');" class="px-4 py-2.5 rounded-lg bg-vhx-blue text-vhx-navy font-extrabold text-xs hover:opacity-90 transition-all">
+                        <i class="fa-solid fa-key mr-1"></i> 코드 가입
+                    </button>
+                </div>
+            </div>
+            <div id="myteam-content" class="space-y-6"></div>
+        </section>
+
+        <!-- ==================== 4. 선수 목록 (PLAYERS) 탭 ==================== -->
+        <section id="tab-players" class="tab-content space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-vhx-border pb-6">
+                <div>
+                    <div class="text-xs font-bold text-vhx-blue tracking-widest uppercase mb-1">PLAYER ROSTER</div>
+                    <h2 class="text-3xl font-black text-white">선수 목록</h2>
+                    <p class="text-slate-400 text-sm mt-1">등록된 선수들을 닉네임과 포지션으로 검색할 수 있습니다.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <input type="text" id="player-search" oninput="renderPlayers()" placeholder="닉네임 검색..." class="px-4 py-2 rounded-lg bg-vhx-card border border-vhx-border text-white text-xs focus:outline-none focus:border-vhx-pink">
+                    <select id="player-role-filter" onchange="renderPlayers()" class="px-3 py-2 rounded-lg bg-vhx-card border border-vhx-border text-white text-xs focus:outline-none focus:border-vhx-blue">
+                        <option value="all">전체 포지션</option>
+                        <option value="타격대">타격대</option>
+                        <option value="척후대">척후대</option>
+                        <option value="전략가">전략가</option>
+                        <option value="감시자">감시자</option>
+                    </select>
+                </div>
+            </div>
+            <div id="players-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ==================== 5. 대회 참가 신청 (REGISTER) 탭 ==================== -->
+        <section id="tab-register" class="tab-content space-y-8 max-w-4xl mx-auto">
+            <div class="text-center space-y-2 border-b border-vhx-border pb-6">
+                <div class="text-xs font-bold text-vhx-pink tracking-widest uppercase">PLAYER & TEAM HUB</div>
+                <h2 class="text-3xl font-black text-white">선수 등록 및 팀 생성 / 가입</h2>
+                <p class="text-slate-400 text-sm">로그인 없이도 바로 선수 개별 등록, 팀 생성(0001~9999 코드 발급), 코드로 팀 가입이 가능합니다.</p>
+            </div>
+
+            <!-- 로그인 없이도 바로 표시되는 등록/팀생성 영역 -->
+            <div id="register-protected-content" class="space-y-8">
+                <!-- SOOP GGGL 필수 신청 및 대회 안내 박스 -->
+                <div class="bg-vhx-navy/90 border border-vhx-pink/40 rounded-xl p-5 space-y-3">
+                    <div class="flex items-center gap-2 text-vhx-pink font-extrabold text-sm">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span>참가 신청 전 필수 확인 사항</span>
+                    </div>
+                    <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 list-disc list-inside">
+                        <li><strong class="text-white">SOOP GGGL 필수 신청:</strong> 본 웹사이트 등록 후 반드시 <a href="https://esports.sooplive.com/gggl/tournament/yoontantan/3145" target="_blank" rel="noopener noreferrer" class="text-vhx-blue font-bold underline hover:text-white transition-colors">SOOP GGGL 대회 페이지</a>에서도 참가 신청을 완료해야 합니다.</li>
+                        <li><strong class="text-white">참가 자격 & 참가비:</strong> 나이제한 없음 / 팀별 참가비 <strong class="text-vhx-pink">5,000원</strong></li>
+                        <li><strong class="text-white">총 상금:</strong> 추후 공개 (TBD) | <strong class="text-white">문의:</strong> <a href="https://discord.gg/xPTQfBvJH" target="_blank" rel="noopener noreferrer" class="text-vhx-blue font-bold underline hover:text-white transition-colors">공식 디스코드 서버</a></li>
+                    </ul>
+                </div>
+
+                <!-- 서브 탭 버튼 -->
+                <div class="grid grid-cols-3 gap-2 sm:gap-3 bg-vhx-navy p-1.5 rounded-xl border border-vhx-border">
+                    <button type="button" onclick="switchRegSubTab('player')" id="reg-sub-btn-player" class="py-3 px-2 rounded-lg text-xs sm:text-sm font-extrabold bg-vhx-pink text-vhx-navy transition-all">
+                        <i class="fa-solid fa-user-plus mr-1"></i> 선수 개별 등록
+                    </button>
+                    <button type="button" onclick="switchRegSubTab('create-team')" id="reg-sub-btn-create-team" class="py-3 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all">
+                        <i class="fa-solid fa-shield-halved mr-1"></i> 팀 생성 (팀장)
+                    </button>
+                    <button type="button" onclick="switchRegSubTab('join-team')" id="reg-sub-btn-join-team" class="py-3 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all">
+                        <i class="fa-solid fa-key mr-1"></i> 코드로 팀 가입
+                    </button>
+                </div>
+
+                <!-- 5-1. 선수 개별 등록 폼 -->
+                <form id="player-register-form" onsubmit="handlePlayerRegister(event)" class="reg-sub-panel bg-vhx-card border border-vhx-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+                    <h3 class="text-lg font-extrabold text-white border-l-4 border-vhx-pink pl-3">개별 선수 등록</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">발로란트 닉네임#태그 <span class="text-vhx-pink">*</span></label>
+                            <input type="text" id="p-reg-ign" required placeholder="예: VHXPlayer#KR1" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-pink">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">디스코드 ID <span class="text-vhx-pink">*</span></label>
+                            <input type="text" id="p-reg-discord" required placeholder="예: @username" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-blue">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">주 포지션 <span class="text-vhx-pink">*</span></label>
+                            <select id="p-reg-role" required class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-blue">
+                                <option value="타격대">타격대 (Duelist)</option>
+                                <option value="척후대">척후대 (Initiator)</option>
+                                <option value="전략가">전략가 (Controller)</option>
+                                <option value="감시자">감시자 (Sentinel)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">최고 티어 <span class="text-vhx-pink">*</span></label>
+                            <select id="p-reg-tier" required class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-blue">
+                                <option value="레디언트">레디언트</option>
+                                <option value="불멸">불멸</option>
+                                <option value="초월자">초월자</option>
+                                <option value="다이아몬드">다이아몬드</option>
+                                <option value="플래티넘 이하">플래티넘 이하</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">주요 요원 (쉼표로 구분) <span class="text-vhx-pink">*</span></label>
+                            <input type="text" id="p-reg-agent" required placeholder="예: 제트, 레이즈, 오멘" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-pink">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-sm hover:opacity-95 transition-all">
+                        선수 명단에 등록하기
+                    </button>
+                </form>
+
+                <!-- 5-2. 팀 생성 폼 -->
+                <form id="create-team-form" onsubmit="handleCreateTeam(event)" class="reg-sub-panel hidden bg-vhx-card border border-vhx-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+                    <h3 class="text-lg font-extrabold text-white border-l-4 border-vhx-blue pl-3">팀 생성 및 가입 코드(0001~9999) 설정</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">팀명 <span class="text-vhx-pink">*</span></label>
+                            <input type="text" id="t-reg-name" required placeholder="예: Team Nova" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-pink">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">팀 약자 (2~4자) <span class="text-vhx-pink">*</span></label>
+                            <input type="text" id="t-reg-tag" required maxlength="4" placeholder="예: NVA" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm uppercase focus:outline-none focus:border-vhx-pink">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">참가 등급 <span class="text-vhx-pink">*</span></label>
+                            <select id="t-reg-division" required class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-blue">
+                                <option value="ROA">ROA — 레디언트 1명 이상</option>
+                                <option value="ITR">ITR — 불멸, 초월자만 구성</option>
+                                <option value="TOB">TOB — 초월 최대 1명, 평균 플래 이하</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">팀 가입 코드 (0001~9999) <span class="text-vhx-pink">*</span></label>
+                            <div class="flex gap-2">
+                                <input type="text" id="t-reg-code" required pattern="^(000[1-9]|00[1-9][0-9]|0[1-9][0-9]{2}|[1-9][0-9]{3})$" maxlength="4" placeholder="0001 ~ 9999" class="flex-1 px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-vhx-blue font-black tracking-widest text-sm focus:outline-none focus:border-vhx-blue">
+                                <button type="button" onclick="generateRandomTeamCode()" class="px-3.5 py-2.5 rounded-lg bg-white/10 border border-white/15 text-xs font-bold text-white hover:bg-white/20 whitespace-nowrap">
+                                    자동 생성
+                                </button>
+                            </div>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">팀장 닉네임#태그 <span class="text-vhx-pink">*</span></label>
+                            <input type="text" id="t-reg-captain" required placeholder="예: Leader#KR1" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-pink">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-vhx-blue to-vhx-pink text-vhx-navy font-black text-sm hover:opacity-95 transition-all">
+                        팀 생성하고 코드 발급받기
+                    </button>
+                </form>
+
+                <!-- 5-3. 코드로 팀 가입 폼 -->
+                <form id="join-team-form" onsubmit="handleJoinTeam(event)" class="reg-sub-panel hidden bg-vhx-card border border-vhx-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+                    <h3 class="text-lg font-extrabold text-white border-l-4 border-vhx-pink pl-3">팀 약자 & 가입 코드로 팀 합류</h3>
+                    <p class="text-xs text-slate-400">팀장에게 전달받은 <strong class="text-white">팀 약자</strong>와 <strong class="text-vhx-blue">4자리 숫자 코드(0001~9999)</strong>를 입력해 팀에 들어가세요.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">내 발로란트 닉네임#태그 <span class="text-vhx-pink">*</span></label>
+                            <input type="text" id="j-reg-ign" required placeholder="예: VHXPlayer#KR1" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-pink">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">팀 약자 (TAG) <span class="text-vhx-pink">*</span></label>
+                            <input type="text" id="j-reg-tag" required maxlength="4" placeholder="예: NVA" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm uppercase focus:outline-none focus:border-vhx-pink">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-300 mb-1.5">가입 코드 (0001~9999) <span class="text-vhx-pink">*</span></label>
+                            <input type="text" id="j-reg-code" required maxlength="4" placeholder="팀장이 설정한 4자리 코드 입력" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-vhx-blue font-black tracking-widest text-sm focus:outline-none focus:border-vhx-blue">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-sm hover:opacity-95 transition-all">
+                        코드 확인 후 팀 가입하기
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== 6. LFT / 팀원 모집 (RECRUIT) 탭 ==================== -->
+        <section id="tab-recruit" class="tab-content space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-vhx-border pb-6">
+                <div>
+                    <div class="text-xs font-bold text-vhx-blue tracking-widest uppercase mb-1">FREE AGENT & TEAM RECRUITMENT</div>
+                    <h2 class="text-3xl font-black text-white">LFT / 팀원 모집 게시판</h2>
+                    <p class="text-slate-400 text-sm mt-1">팀을 찾는 선수(LFT)와 팀원을 모집하는 팀(LFP)이 자유롭게 글을 올릴 수 있습니다.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterRecruit('all')" class="rec-filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-vhx-pink text-vhx-navy transition-all" data-type="all">전체 보기</button>
+                    <button onclick="filterRecruit('LFT')" class="rec-filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-vhx-card text-slate-300 border border-vhx-border hover:text-white transition-all" data-type="LFT">선수 LFT (팀 구함)</button>
+                    <button onclick="filterRecruit('LFP')" class="rec-filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-vhx-card text-slate-300 border border-vhx-border hover:text-white transition-all" data-type="LFP">팀 LFP (팀원 모집)</button>
+                </div>
+            </div>
+
+            <form id="recruit-form" onsubmit="handleRecruitSubmit(event)" class="bg-vhx-card border border-vhx-border rounded-2xl p-6 space-y-4">
+                <div class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bullhorn text-vhx-pink"></i> 새 모집/LFT 글 등록
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <select id="rec-type" class="px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs font-bold">
+                        <option value="LFT">선수 LFT (팀 구함)</option>
+                        <option value="LFP">팀 LFP (팀원 모집)</option>
+                    </select>
+                    <select id="rec-division" class="px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs font-bold">
+                        <option value="ROA">ROA 등급</option>
+                        <option value="ITR">ITR 등급</option>
+                        <option value="TOB">TOB 등급</option>
+                    </select>
+                    <input type="text" id="rec-author" required placeholder="닉네임 또는 팀명" class="px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs">
+                    <input type="text" id="rec-contact" required placeholder="디스코드 ID" class="px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <input type="text" id="rec-role" required placeholder="포지션/티어 (예: 타격대 / 불멸)" class="sm:col-span-1 px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs">
+                    <input type="text" id="rec-msg" required placeholder="한줄 소개 및 원하는 조건을 입력하세요" class="sm:col-span-2 px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs">
+                    <button type="submit" class="px-4 py-2.5 rounded-lg bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-xs hover:opacity-90">
+                        등록하기
+                    </button>
+                </div>
+            </form>
+
+            <div id="recruit-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ==================== 7. 스크림 매칭 (SCRIM) 탭 ==================== -->
+        <section id="tab-scrim" class="tab-content space-y-8">
+            <div class="border-b border-vhx-border pb-6">
+                <div class="text-xs font-bold text-vhx-pink tracking-widest uppercase mb-1">PRACTICE MATCH</div>
+                <h2 class="text-3xl font-black text-white">스크림 매칭 게시판</h2>
+                <p class="text-slate-400 text-sm mt-1">등급별 연습 경기(Scrim) 상대를 모집하고 매칭을 진행하세요.</p>
+            </div>
+
+            <form id="scrim-form" onsubmit="handleScrimSubmit(event)" class="bg-vhx-card border border-vhx-border rounded-2xl p-6 space-y-4">
+                <div class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad text-vhx-blue"></i> 새 스크림 모집 등록
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-5 gap-3">
+                    <input type="text" id="scrim-team" required placeholder="팀명" class="px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs">
+                    <select id="scrim-division" class="px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs font-bold">
+                        <option value="ROA">ROA 등급</option>
+                        <option value="ITR">ITR 등급</option>
+                        <option value="TOB">TOB 등급</option>
+                    </select>
+                    <input type="text" id="scrim-time" required placeholder="희망 일시 (예: 오늘 21:00)" class="px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs">
+                    <input type="text" id="scrim-map" required placeholder="맵 / 판수 (예: BO3)" class="px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs">
+                    <input type="text" id="scrim-contact" required placeholder="디스코드 ID" class="px-3 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-xs">
+                </div>
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-xs hover:opacity-90">
+                    스크림 등록하기
+                </button>
+            </form>
+
+            <div id="scrim-list" class="space-y-3"></div>
+        </section>
+    </main>
+
+    <!-- ==================== 푸터 ==================== -->
+    <footer class="bg-vhx-navy border-t border-vhx-border mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-xs text-slate-400">
+                © 2027 VHX CUP. 나이제한 없음 · 팀별 참가비 5,000원 · 상금 추후 공개
+            </div>
+            <div class="flex items-center gap-4 text-sm">
+                <a href="https://esports.sooplive.com/gggl/tournament/yoontantan/3145" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-vhx-blue font-bold">SOOP GGGL</a>
+                <a href="https://discord.gg/xPTQfBvJH" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-vhx-pink font-bold"><i class="fa-brands fa-discord mr-1"></i>디스코드</a>
+                <a href="https://www.youtube.com/@VHXCUP" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-white font-bold"><i class="fa-brands fa-youtube mr-1"></i>유튜브</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== 소셜/계정 로그인 · 회원가입 모달 ==================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-vhx-card border border-vhx-border rounded-2xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-slate-400 hover:text-white p-2">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-center space-y-1.5">
+                <div class="w-12 h-12 mx-auto rounded-xl bg-gradient-to-br from-vhx-pink to-vhx-blue flex items-center justify-center font-black text-vhx-navy text-lg">VX</div>
+                <h3 id="auth-modal-title" class="text-2xl font-black text-white">VHX CUP 로그인</h3>
+                <p id="auth-modal-subtitle" class="text-xs text-slate-400">계정으로 로그인하거나 간편 회원가입을 진행하세요.</p>
+            </div>
+
+            <!-- 로그인 / 회원가입 모드 전환 -->
+            <div class="grid grid-cols-2 gap-1.5 bg-vhx-navy p-1 rounded-xl border border-vhx-border">
+                <button type="button" id="auth-tab-login" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-extrabold bg-vhx-pink text-vhx-navy transition-all">로그인</button>
+                <button type="button" id="auth-tab-signup" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all">회원가입</button>
+            </div>
+
+            <!-- 이메일/비밀번호 로그인 폼 -->
+            <form id="auth-login-form" onsubmit="handleEmailLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">이메일</label>
+                    <input type="email" id="login-email" required placeholder="example@email.com" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-blue">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">비밀번호</label>
+                    <input type="password" id="login-password" required minlength="6" placeholder="6자 이상 비밀번호" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-pink">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-sm hover:opacity-95 transition-all">
+                    이메일로 로그인
+                </button>
+            </form>
+
+            <!-- 이메일/비밀번호 회원가입 폼 -->
+            <form id="auth-signup-form" onsubmit="handleEmailSignup(event)" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">닉네임</label>
+                    <input type="text" id="signup-nickname" required placeholder="예: VHX도전자" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-pink">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">이메일</label>
+                    <input type="email" id="signup-email" required placeholder="example@email.com" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-blue">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">비밀번호</label>
+                    <input type="password" id="signup-password" required minlength="6" placeholder="6자 이상 비밀번호 설정" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-pink">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-vhx-blue to-vhx-pink text-vhx-navy font-black text-sm hover:opacity-95 transition-all">
+                    계정 생성 및 로그인
+                </button>
+            </form>
+
+            <!-- 구분선 -->
+            <div class="relative flex items-center py-1">
+                <div class="flex-grow border-t border-vhx-border"></div>
+                <span class="px-3 text-[11px] font-bold text-slate-400">또는 소셜 계정 연동 로그인</span>
+                <div class="flex-grow border-t border-vhx-border"></div>
+            </div>
+
+            <!-- 소셜 버튼 선택 영역 -->
+            <div id="auth-provider-buttons" class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="startSocialLogin('google')" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white text-slate-900 font-bold text-xs hover:opacity-90 transition-all">
+                    <i class="fa-brands fa-google text-red-500"></i> Google
+                </button>
+                <button type="button" onclick="startSocialLogin('kakao')" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#FEE500] text-[#191919] font-bold text-xs hover:opacity-90 transition-all">
+                    <i class="fa-solid fa-comment"></i> 카카오
+                </button>
+                <button type="button" onclick="startSocialLogin('naver')" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-[#03C75A] text-white font-bold text-xs hover:opacity-90 transition-all">
+                    <span class="font-black">N</span> 네이버
+                </button>
+            </div>
+
+            <!-- 소셜 계정 정보 입력(간편 회원가입 완료) 영역 -->
+            <form id="auth-complete-form" onsubmit="completeSocialLogin(event)" class="hidden space-y-3 pt-1">
+                <div id="auth-selected-badge" class="text-center text-xs font-extrabold py-2 rounded-lg bg-vhx-navy border border-vhx-border"></div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">사용할 닉네임 <span class="text-vhx-pink">*</span></label>
+                    <input type="text" id="auth-nickname" required placeholder="예: VHX도전자" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-pink">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1">연동 이메일 <span class="text-vhx-pink">*</span></label>
+                    <input type="email" id="auth-email" required placeholder="example@email.com" class="w-full px-4 py-2.5 rounded-lg bg-vhx-navy border border-vhx-border text-white text-sm focus:outline-none focus:border-vhx-blue">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-sm hover:opacity-95 transition-all">
+                    소셜 연동 완료하기
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 알림 / 완료 모달 ==================== -->
+    <div id="success-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-vhx-card border border-vhx-border rounded-2xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-12 h-12 mx-auto rounded-full bg-vhx-pink/20 text-vhx-pink flex items-center justify-center text-xl">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <h3 class="text-xl font-black text-white">알림</h3>
+            <p id="success-modal-msg" class="text-sm text-slate-300 leading-relaxed"></p>
+            <button onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-sm">
+                확인
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCustomToken, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 클라우드 연동 변수
+        let auth = null;
+        let db = null;
+        let cloudUser = null;
+        let cloudEnabled = false;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'vhx-cup';
+        const TEAMS_DATA = [];
+        const PLAYERS_DATA = [];
+        const RECRUIT_DATA = [];
+        const SCRIM_DATA = [];
+        const REGISTERED_ACCOUNTS = []; // 이메일/비밀번호 계정 저장소
+        let currentRecruitFilter = 'all';
+
+        // 현재 로그인한 사용자 상태
+        let currentUser = null;
+        let selectedProvider = null;
+        let myTeamIds = [];
+
+        function loadSessionState() {
+            try {
+                if (!window.name || !window.name.startsWith('VHX_SESSION:')) return;
+                const parsed = JSON.parse(window.name.slice('VHX_SESSION:'.length));
+                if (Array.isArray(parsed.accounts)) {
+                    REGISTERED_ACCOUNTS.length = 0;
+                    parsed.accounts.forEach(acc => REGISTERED_ACCOUNTS.push(acc));
+                }
+                if (Array.isArray(parsed.teams)) {
+                    TEAMS_DATA.length = 0;
+                    parsed.teams.forEach(t => TEAMS_DATA.push(t));
+                }
+                if (Array.isArray(parsed.players)) {
+                    PLAYERS_DATA.length = 0;
+                    parsed.players.forEach(p => PLAYERS_DATA.push(p));
+                }
+                if (Array.isArray(parsed.recruit)) {
+                    RECRUIT_DATA.length = 0;
+                    parsed.recruit.forEach(r => RECRUIT_DATA.push(r));
+                }
+                if (Array.isArray(parsed.scrim)) {
+                    SCRIM_DATA.length = 0;
+                    parsed.scrim.forEach(s => SCRIM_DATA.push(s));
+                }
+                if (Array.isArray(parsed.myTeamIds)) {
+                    myTeamIds = parsed.myTeamIds;
+                }
+                if (parsed.currentUser) {
+                    currentUser = parsed.currentUser;
+                }
+            } catch (_) {
+                // 세션 파싱 실패 시 무시
+            }
+        }
+
+        function saveSessionState() {
+            try {
+                window.name = 'VHX_SESSION:' + JSON.stringify({
+                    accounts: REGISTERED_ACCOUNTS,
+                    teams: TEAMS_DATA,
+                    players: PLAYERS_DATA,
+                    recruit: RECRUIT_DATA,
+                    scrim: SCRIM_DATA,
+                    myTeamIds,
+                    currentUser
+                });
+            } catch (_) {
+                // 무시
+            }
+        }
+
+        const PROVIDER_META = {
+            google: { name: 'Google', badgeClass: 'text-red-400', label: 'Google 계정 연동 로그인' },
+            kakao: { name: '카카오톡', badgeClass: 'text-[#FEE500]', label: '카카오톡 계정 연동 로그인' },
+            naver: { name: '네이버', badgeClass: 'text-[#03C75A]', label: '네이버 계정 연동 로그인' }
+        };
+
+        // 간단한 해시 함수 (Web Crypto 미지원 환경 폴백 포함)
+        async function hashPassword(password) {
+            try {
+                if (window.crypto && window.crypto.subtle) {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(password);
+                    const buf = await crypto.subtle.digest('SHA-256', data);
+                    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                }
+            } catch (_) {
+                // 폴백
+            }
+            return 'plain_' + btoa(unescape(encodeURIComponent(password)));
+        }
+
+        // Firestore 초기화 (환경 변수가 있을 때만 활성화)
+        async function initCloudStorage() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // 리디렉션(signInWithRedirect)으로 돌아온 Google 로그인 결과 확인
+                try {
+                    const redirectRes = await getRedirectResult(auth);
+                    if (redirectRes && redirectRes.user) {
+                        const gUser = redirectRes.user;
+                        const nickname = gUser.displayName || (gUser.email ? gUser.email.split('@')[0] : 'Google 유저');
+                        const email = gUser.email || '';
+                        currentUser = {
+                            provider: 'google',
+                            providerName: 'Google',
+                            nickname,
+                            email,
+                            photoURL: gUser.photoURL || ''
+                        };
+                        saveSessionState();
+                        updateAuthUI();
+                        showModalMessage('Google 로그인 완료!', `<strong class="text-vhx-pink">${nickname}</strong>님 (${email}), Google 계정으로 로그인되었습니다.`);
+                    }
+                } catch (_) {
+                    // 리디렉션 결과가 없거나 취소된 경우 무시
+                }
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                cloudUser = auth.currentUser;
+                cloudEnabled = !!cloudUser;
+
+                if (cloudEnabled) {
+                    const accountsCol = collection(db, 'artifacts', appId, 'public', 'data', 'accounts');
+                    onSnapshot(accountsCol, (snap) => {
+                        const cloudAccounts = [];
+                        snap.forEach(d => cloudAccounts.push(d.data()));
+                        if (cloudAccounts.length > 0) {
+                            REGISTERED_ACCOUNTS.length = 0;
+                            cloudAccounts.forEach(acc => REGISTERED_ACCOUNTS.push(acc));
+                            saveSessionState();
+                        }
+                    }, () => {});
+
+                    const teamsCol = collection(db, 'artifacts', appId, 'public', 'data', 'teams');
+                    onSnapshot(teamsCol, (snap) => {
+                        TEAMS_DATA.length = 0;
+                        snap.forEach(d => TEAMS_DATA.push(d.data()));
+                        renderTeams();
+                        renderMyTeam();
+                    }, () => {});
+
+                    const playersCol = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+                    onSnapshot(playersCol, (snap) => {
+                        PLAYERS_DATA.length = 0;
+                        snap.forEach(d => PLAYERS_DATA.push(d.data()));
+                        renderPlayers();
+                        renderMyTeam();
+                    }, () => {});
+
+                    const recruitCol = collection(db, 'artifacts', appId, 'public', 'data', 'recruit');
+                    onSnapshot(recruitCol, (snap) => {
+                        RECRUIT_DATA.length = 0;
+                        snap.forEach(d => RECRUIT_DATA.push(d.data()));
+                        renderRecruit();
+                    }, () => {});
+
+                    const scrimCol = collection(db, 'artifacts', appId, 'public', 'data', 'scrim');
+                    onSnapshot(scrimCol, (snap) => {
+                        SCRIM_DATA.length = 0;
+                        snap.forEach(d => SCRIM_DATA.push(d.data()));
+                        renderScrim();
+                    }, () => {});
+                }
+            } catch (err) {
+                cloudEnabled = false;
+            }
+        }
+
+        async function saveDoc(colName, id, payload) {
+            if (!cloudEnabled || !cloudUser) return;
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', colName, id), payload);
+            } catch (e) {
+                // 폴백 무시
+            }
+        }
+
+        window.openAuthModal = function() {
+            const modal = document.getElementById('auth-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeAuthModal = function() {
+            const modal = document.getElementById('auth-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            const completeForm = document.getElementById('auth-complete-form');
+            if (completeForm) completeForm.classList.add('hidden');
+        };
+
+        window.switchAuthMode = function(mode) {
+            const loginForm = document.getElementById('auth-login-form');
+            const signupForm = document.getElementById('auth-signup-form');
+            const loginBtn = document.getElementById('auth-tab-login');
+            const signupBtn = document.getElementById('auth-tab-signup');
+            const title = document.getElementById('auth-modal-title');
+
+            if (mode === 'signup') {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                signupBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-vhx-pink text-vhx-navy transition-all';
+                loginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all';
+                title.textContent = 'VHX CUP 회원가입';
+            } else {
+                signupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                loginBtn.className = 'py-2 rounded-lg text-xs font-extrabold bg-vhx-pink text-vhx-navy transition-all';
+                signupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all';
+                title.textContent = 'VHX CUP 로그인';
+            }
+        };
+
+        window.startSocialLogin = async function(provider) {
+            if (provider === 'google') {
+                // 현재 미리보기(blob/sandbox) 환경에서는 외부 Google OAuth 리디렉션이 차단되므로
+                // __auth/handler 로 이동하지 않고 바로 간편 연동 입력창으로 안내합니다.
+                const isSandboxBlob = window.location.protocol === 'blob:' || window.location.hostname.includes('usercontent.goog');
+                if (isSandboxBlob) {
+                    selectedProvider = 'google';
+                    const meta = PROVIDER_META['google'];
+                    const badge = document.getElementById('auth-selected-badge');
+                    badge.className = `text-center text-xs font-extrabold py-2 rounded-lg bg-vhx-navy border border-vhx-border ${meta.badgeClass}`;
+                    badge.textContent = 'Google 계정 간편 로그인 (미리보기 환경)';
+                    document.getElementById('auth-complete-form').classList.remove('hidden');
+                    showModalMessage(
+                        'Google 로그인 안내',
+                        '현재 미리보기(샌드박스) 주소에서는 보안 정책상 실제 Google OAuth 팝업이 차단됩니다.<br><br>아래에 <strong>닉네임과 Google 이메일</strong>을 입력하시면 바로 Google 계정으로 로그인됩니다.'
+                    );
+                    return;
+                }
+
+                // 실제 배포된 도메인에서는 기존처럼 Google OAuth 팝업 실행
+                try {
+                    if (!auth && typeof __firebase_config !== 'undefined' && __firebase_config) {
+                        const firebaseConfig = JSON.parse(__firebase_config);
+                        const app = initializeApp(firebaseConfig);
+                        auth = getAuth(app);
+                    }
+
+                    if (!auth) {
+                        throw new Error('auth_not_initialized');
+                    }
+
+                    const googleProvider = new GoogleAuthProvider();
+                    googleProvider.setCustomParameters({ prompt: 'select_account' });
+                    const result = await signInWithPopup(auth, googleProvider);
+                    const gUser = result.user;
+
+                    const nickname = gUser.displayName || (gUser.email ? gUser.email.split('@')[0] : 'Google 유저');
+                    const email = gUser.email || '';
+
+                    currentUser = {
+                        provider: 'google',
+                        providerName: 'Google',
+                        nickname,
+                        email,
+                        photoURL: gUser.photoURL || ''
+                    };
+                    saveSessionState();
+                    closeAuthModal();
+                    updateAuthUI();
+                    showModalMessage('Google 로그인 완료!', `<strong class="text-vhx-pink">${nickname}</strong>님 (${email}), Google 계정으로 로그인되었습니다.`);
+                    return;
+                } catch (err) {
+                    const reason = err?.code || err?.message || 'unknown_error';
+                    showModalMessage(
+                        'Google 로그인 팝업 안내',
+                        `Google 로그인 팝업을 완료하지 못했습니다.<br><span class="text-xs text-slate-400">(사유: ${reason})</span><br><br>아래 간편 로그인을 이용해 주세요.`
+                    );
+                }
+            }
+
+            selectedProvider = provider;
+            const meta = PROVIDER_META[provider];
+            const badge = document.getElementById('auth-selected-badge');
+            badge.className = `text-center text-xs font-extrabold py-2 rounded-lg bg-vhx-navy border border-vhx-border ${meta.badgeClass}`;
+            badge.textContent = meta.label;
+            document.getElementById('auth-complete-form').classList.remove('hidden');
+        };
+
+        window.handleEmailSignup = async function(e) {
+            e.preventDefault();
+            const nickname = document.getElementById('signup-nickname').value.trim();
+            const email = document.getElementById('signup-email').value.trim().toLowerCase();
+            const password = document.getElementById('signup-password').value;
+
+            if (REGISTERED_ACCOUNTS.some(acc => acc.email === email)) {
+                showModalMessage('가입 불가', `이미 가입된 이메일(<strong class="text-vhx-pink">${email}</strong>)입니다. 로그인 탭을 이용해 주세요.`);
+                return;
+            }
+
+            const passwordHash = await hashPassword(password);
+            const account = { email, nickname, provider: 'email', providerName: '이메일', passwordHash, createdAt: Date.now() };
+            REGISTERED_ACCOUNTS.push(account);
+            await saveDoc('accounts', encodeURIComponent(email), account);
+
+            currentUser = { provider: 'email', providerName: '이메일', nickname, email };
+            saveSessionState();
+            e.target.reset();
+            closeAuthModal();
+            updateAuthUI();
+            showModalMessage('회원가입 및 로그인 완료!', `<strong class="text-vhx-pink">${nickname}</strong>님, 계정이 생성되어 로그인되었습니다.`);
+        };
+
+        window.handleEmailLogin = async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+            const passwordHash = await hashPassword(password);
+
+            const found = REGISTERED_ACCOUNTS.find(acc => acc.email === email);
+            if (!found) {
+                showModalMessage('계정 없음', `등록된 계정이 없습니다. 상단의 <strong>회원가입</strong> 탭에서 먼저 계정을 만들어 주세요.`);
+                return;
+            }
+            if (found.passwordHash !== passwordHash) {
+                showModalMessage('로그인 실패', '비밀번호가 일치하지 않습니다.');
+                return;
+            }
+
+            currentUser = { provider: found.provider, providerName: found.providerName, nickname: found.nickname, email: found.email };
+            saveSessionState();
+            e.target.reset();
+            closeAuthModal();
+            updateAuthUI();
+            showModalMessage('로그인 성공!', `<strong class="text-vhx-pink">${found.nickname}</strong>님, 환영합니다!`);
+        };
+
+        window.completeSocialLogin = async function(e) {
+            e.preventDefault();
+            const nickname = document.getElementById('auth-nickname').value.trim();
+            const email = document.getElementById('auth-email').value.trim().toLowerCase();
+            const meta = PROVIDER_META[selectedProvider];
+
+            const account = { email, nickname, provider: selectedProvider, providerName: meta.name, updatedAt: Date.now() };
+            const idx = REGISTERED_ACCOUNTS.findIndex(acc => acc.email === email);
+            if (idx >= 0) REGISTERED_ACCOUNTS[idx] = account;
+            else REGISTERED_ACCOUNTS.push(account);
+            await saveDoc('accounts', encodeURIComponent(email), account);
+
+            currentUser = { provider: selectedProvider, providerName: meta.name, nickname, email };
+            saveSessionState();
+            e.target.reset();
+            closeAuthModal();
+            updateAuthUI();
+            showModalMessage('소셜 연동 완료!', `<strong class="text-vhx-pink">${nickname}</strong>님 (${meta.name}), 로그인이 완료되었습니다.`);
+        };
+
+        window.logout = async function() {
+            if (auth && auth.currentUser && !auth.currentUser.isAnonymous) {
+                try { await signOut(auth); } catch (_) {}
+            }
+            currentUser = null;
+            saveSessionState();
+            updateAuthUI();
+            showModalMessage('로그아웃 완료', '안전하게 로그아웃되었습니다.');
+        };
+
+        function updateAuthUI() {
+            const headerArea = document.getElementById('auth-header-area');
+            const gate = document.getElementById('register-auth-gate');
+            const content = document.getElementById('register-protected-content');
+
+            if (currentUser) {
+                headerArea.innerHTML = `
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-vhx-card border border-vhx-border text-xs">
+                        <span class="font-bold text-vhx-blue">${currentUser.providerName}</span>
+                        <span class="text-white font-bold">${currentUser.nickname}</span>
+                    </div>
+                    <button onclick="logout()" class="px-3 py-2 rounded-lg bg-white/10 text-slate-300 hover:text-white text-xs font-bold transition-all">
+                        로그아웃
+                    </button>
+                `;
+            } else {
+                headerArea.innerHTML = `
+                    <button onclick="openAuthModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-vhx-card border border-vhx-border text-slate-200 font-bold text-xs hover:border-vhx-blue transition-all">
+                        <i class="fa-solid fa-right-to-bracket text-vhx-blue"></i>
+                        <span>로그인</span>
+                    </button>
+                `;
+            }
+            if (gate) gate.classList.add('hidden');
+            if (content) content.classList.remove('hidden');
+        }
+
+        // 2. 탭 전환 및 모바일 메뉴
+        window.switchTab = function(tabId) {
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.remove('active');
+            });
+            const targetSection = document.getElementById(`tab-${tabId}`);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-white', 'bg-white/10');
+                btn.classList.add('text-slate-300');
+            });
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.classList.remove('text-slate-300');
+                activeNav.classList.add('text-white', 'bg-white/10');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.toggleMobileMenu = function() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            menu.classList.toggle('hidden');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-xmark');
+        };
+
+        // 3. 카운트다운 (2027년 1월 23일 00:00 KST)
+        function updateCountdown() {
+            const target = new Date('2027-01-23T00:00:00+09:00').getTime();
+            const now = Date.now();
+            const diff = Math.max(0, target - now);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+            document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+        }
+
+        // 4. 팀 목록 렌더링
+        function renderTeams() {
+            const container = document.getElementById('teams-grid');
+            if (!container) return;
+            if (TEAMS_DATA.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-vhx-card border border-dashed border-vhx-border rounded-2xl p-12 text-center space-y-4">
+                        <div class="text-slate-400 text-sm">아직 등록된 팀이 없습니다. 첫 번째 팀을 생성해보세요!</div>
+                        <button onclick="switchTab('register'); switchRegSubTab('create-team');" class="px-6 py-2.5 rounded-lg bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-xs hover:opacity-90">
+                            팀 생성하러 가기
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = TEAMS_DATA.map(t => `
+                <div class="bg-vhx-card border border-vhx-border rounded-2xl p-6 space-y-4 vhx-border-glow transition-all">
+                    <div class="flex items-center justify-between">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${t.color} flex items-center justify-center font-black text-vhx-navy text-lg">${t.tag}</div>
+                        <span class="px-2.5 py-1 rounded-full bg-vhx-navy border border-vhx-border text-[11px] font-bold text-vhx-blue">${t.region}</span>
+                    </div>
+                    <div>
+                        <div class="text-xl font-black text-white">${t.name}</div>
+                        <div class="text-xs text-slate-400 mt-1">팀장: <strong class="text-slate-200">${t.captain}</strong> · 전적: ${t.record}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 4-1. 내 팀 보기 렌더링
+        function renderMyTeam() {
+            const container = document.getElementById('myteam-content');
+            if (!container) return;
+
+            const myTeams = TEAMS_DATA.filter(t =>
+                myTeamIds.includes(t.id) ||
+                (currentUser && t.ownerEmail && t.ownerEmail === currentUser.email)
+            );
+
+            if (myTeams.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-vhx-card border border-dashed border-vhx-border rounded-2xl p-12 text-center space-y-4">
+                        <div class="text-slate-300 font-bold">아직 소속되거나 생성한 내 팀이 없습니다.</div>
+                        <p class="text-xs text-slate-400">로그인 없이도 팀을 생성(0001~9999 코드 발급)하거나 코드로 가입하면 이곳에 자동으로 표시됩니다.</p>
+                        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                            <button onclick="switchTab('register'); switchRegSubTab('create-team');" class="px-6 py-2.5 rounded-lg bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-xs hover:opacity-90">
+                                팀 생성하기
+                            </button>
+                            <button onclick="switchTab('register'); switchRegSubTab('join-team');" class="px-6 py-2.5 rounded-lg bg-white/10 border border-white/15 text-white font-bold text-xs hover:bg-white/20">
+                                코드로 팀 가입하기
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = myTeams.map(team => {
+                const members = PLAYERS_DATA.filter(p => p.team === team.name);
+                return `
+                    <div class="bg-vhx-card border border-vhx-border rounded-2xl p-6 sm:p-8 space-y-6 vhx-border-glow transition-all">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-vhx-border pb-5">
+                            <div class="flex items-center gap-4">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${team.color} flex items-center justify-center font-black text-vhx-navy text-xl">${team.tag}</div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-2xl font-black text-white">${team.name}</h3>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-vhx-navy border border-vhx-border text-[11px] font-bold text-vhx-blue">${team.region}</span>
+                                    </div>
+                                    <div class="text-xs text-slate-400 mt-1">팀장: <strong class="text-slate-200">${team.captain}</strong> · 전적: ${team.record}</div>
+                                </div>
+                            </div>
+                            <div class="bg-vhx-navy border border-vhx-border rounded-xl px-4 py-3 text-center sm:text-right">
+                                <div class="text-[10px] font-bold text-slate-400 uppercase">가입 코드</div>
+                                <div class="text-xl font-black text-vhx-blue tracking-widest">${team.code}</div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="text-sm font-extrabold text-white">소속 선수 명단 (${members.length}명)</div>
+                            ${members.length === 0 ? `
+                                <div class="text-xs text-slate-400 bg-vhx-navy/60 border border-vhx-border rounded-xl p-4">아직 등록된 선수가 없습니다. 팀원들에게 팀 약자(${team.tag})와 코드(${team.code})를 공유해 주세요.</div>
+                            ` : `
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                    ${members.map(m => `
+                                        <div class="bg-vhx-navy border border-vhx-border rounded-xl p-4 space-y-1">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-sm font-black text-white">${m.ign}</span>
+                                                <span class="px-2 py-0.5 rounded bg-vhx-pink/20 text-vhx-pink text-[10px] font-bold">${m.role}</span>
+                                            </div>
+                                            <div class="text-xs text-slate-400">티어: <strong class="text-vhx-blue">${m.tier}</strong> · 요원: ${m.agent}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 5. 선수 목록 렌더링
+        function renderPlayers() {
+            const container = document.getElementById('players-list');
+            if (!container) return;
+
+            const search = (document.getElementById('player-search')?.value || '').trim().toLowerCase();
+            const roleFilter = document.getElementById('player-role-filter')?.value || 'all';
+
+            const filtered = PLAYERS_DATA.filter(p => {
+                const matchName = !search || (p.ign && p.ign.toLowerCase().includes(search)) || (p.team && p.team.toLowerCase().includes(search));
+                const matchRole = roleFilter === 'all' || p.role === roleFilter;
+                return matchName && matchRole;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-vhx-card border border-dashed border-vhx-border rounded-2xl p-12 text-center space-y-4">
+                        <div class="text-slate-400 text-sm">조건에 맞는 등록 선수가 없습니다.</div>
+                        <button onclick="switchTab('register'); switchRegSubTab('player');" class="px-6 py-2.5 rounded-lg bg-gradient-to-r from-vhx-pink to-vhx-blue text-vhx-navy font-black text-xs hover:opacity-90">
+                            선수 등록하러 가기
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(p => `
+                <div class="bg-vhx-card border border-vhx-border rounded-2xl p-5 space-y-2 vhx-border-glow transition-all">
+                    <div class="flex items-center justify-between">
+                        <span class="text-base font-black text-white">${p.ign}</span>
+                        <span class="px-2.5 py-0.5 rounded bg-vhx-pink/20 text-vhx-pink text-[11px] font-bold">${p.role}</span>
+                    </div>
+                    <div class="text-xs text-slate-400">소속: <strong class="text-vhx-blue">${p.team}</strong> · 티어: <strong class="text-white">${p.tier}</strong></div>
+                    <div class="text-xs text-slate-400">주요 요원: ${p.agent}</div>
+                </div>
+            `).join('');
+        }
+
+        // 7. 등록 / 팀 생성 / 코드 가입 서브 탭 및 로직
+        window.switchRegSubTab = function(subId) {
+            document.querySelectorAll('.reg-sub-panel').forEach(el => el.classList.add('hidden'));
+            const panelMap = {
+                'player': 'player-register-form',
+                'create-team': 'create-team-form',
+                'join-team': 'join-team-form'
+            };
+            document.getElementById(panelMap[subId]).classList.remove('hidden');
+
+            ['player', 'create-team', 'join-team'].forEach(id => {
+                const btn = document.getElementById(`reg-sub-btn-${id}`);
+                if (id === subId) {
+                    btn.className = 'py-3 px-2 rounded-lg text-xs sm:text-sm font-extrabold bg-vhx-pink text-vhx-navy transition-all';
+                } else {
+                    btn.className = 'py-3 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition-all';
+                }
+            });
+        };
+
+        window.generateRandomTeamCode = function() {
+            const num = Math.floor(Math.random() * 9999) + 1;
+            document.getElementById('t-reg-code').value = String(num).padStart(4, '0');
+        };
+
+        function showModalMessage(title, htmlMsg) {
+            document.querySelector('#success-modal h3').textContent = title;
+            document.getElementById('success-modal-msg').innerHTML = htmlMsg;
+            const modal = document.getElementById('success-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.handlePlayerRegister = async function(e) {
+            e.preventDefault();
+            const ign = document.getElementById('p-reg-ign').value.trim();
+            const role = document.getElementById('p-reg-role').value;
+            const tier = document.getElementById('p-reg-tier').value;
+            const agent = document.getElementById('p-reg-agent').value.trim();
+
+            const playerDoc = { id: 'p-' + Date.now(), ign, team: 'FA (무소속)', role, agent, tier, kda: '-', ownerEmail: currentUser?.email || 'guest' };
+            PLAYERS_DATA.push(playerDoc);
+            saveSessionState();
+            await saveDoc('players', playerDoc.id, playerDoc);
+
+            renderPlayers();
+            renderMyTeam();
+            e.target.reset();
+            showModalMessage('선수 등록 완료!', `<strong class="text-vhx-pink">${ign}</strong> 선수가 선수 목록에 기록되었습니다.`);
+        };
+
+        window.handleCreateTeam = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('t-reg-name').value.trim();
+            const tag = document.getElementById('t-reg-tag').value.trim().toUpperCase();
+            const division = document.getElementById('t-reg-division').value;
+            const code = document.getElementById('t-reg-code').value.trim();
+            const captain = document.getElementById('t-reg-captain').value.trim();
+
+            if (TEAMS_DATA.some(t => t.tag === tag)) {
+                showModalMessage('중복된 팀 약자', `이미 사용 중인 팀 약자(<strong class="text-vhx-pink">${tag}</strong>)입니다.`);
+                return;
+            }
+
+            const teamDoc = {
+                id: 'team-' + Date.now(),
+                name,
+                tag,
+                code,
+                region: `${division} 등급`,
+                record: '0승 0패',
+                color: 'from-vhx-pink to-vhx-blue',
+                captain,
+                ownerEmail: currentUser?.email || 'guest'
+            };
+            TEAMS_DATA.push(teamDoc);
+            if (!myTeamIds.includes(teamDoc.id)) myTeamIds.push(teamDoc.id);
+            saveSessionState();
+            await saveDoc('teams', teamDoc.id, teamDoc);
+
+            const existingCap = PLAYERS_DATA.find(p => p.ign === captain);
+            if (existingCap) {
+                existingCap.team = name;
+                await saveDoc('players', existingCap.id, existingCap);
+            } else {
+                const capDoc = { id: 'p-' + Date.now(), ign: captain, team: name, role: '타격대', agent: '미지정', tier: '미지정', kda: '-', ownerEmail: currentUser?.email || 'guest' };
+                PLAYERS_DATA.push(capDoc);
+                await saveDoc('players', capDoc.id, capDoc);
+            }
+            saveSessionState();
+
+            renderTeams();
+            renderPlayers();
+            renderMyTeam();
+            e.target.reset();
+            showModalMessage('팀 생성 완료!', `<strong class="text-vhx-pink">${name} [${tag}]</strong> 팀이 생성되었습니다.<br><br>팀원 가입 코드: <strong class="text-vhx-blue text-2xl tracking-widest">${code}</strong>`);
+        };
+
+        window.handleJoinTeam = async function(e) {
+            e.preventDefault();
+            const ign = document.getElementById('j-reg-ign').value.trim();
+            const tag = document.getElementById('j-reg-tag').value.trim().toUpperCase();
+            const code = document.getElementById('j-reg-code').value.trim();
+
+            const team = TEAMS_DATA.find(t => t.tag === tag && t.code === code);
+            if (!team) {
+                showModalMessage('가입 실패', `팀 약자(<strong>${tag}</strong>) 또는 가입 코드(<strong>${code}</strong>)가 일치하는 팀을 찾을 수 없습니다.`);
+                return;
+            }
+
+            if (!myTeamIds.includes(team.id)) myTeamIds.push(team.id);
+
+            const existingPlayer = PLAYERS_DATA.find(p => p.ign === ign);
+            if (existingPlayer) {
+                existingPlayer.team = team.name;
+                await saveDoc('players', existingPlayer.id, existingPlayer);
+            } else {
+                const playerDoc = { id: 'p-' + Date.now(), ign, team: team.name, role: '타격대', agent: '미지정', tier: '미지정', kda: '-', ownerEmail: currentUser?.email || 'guest' };
+                PLAYERS_DATA.push(playerDoc);
+                await saveDoc('players', playerDoc.id, playerDoc);
+            }
+            saveSessionState();
+
+            renderPlayers();
+            renderMyTeam();
+            e.target.reset();
+            showModalMessage('팀 가입 완료!', `<strong class="text-vhx-blue">${ign}</strong> 선수가 <strong class="text-vhx-pink">${team.name} [${team.tag}]</strong> 팀에 합류했습니다!`);
+        };
+
+        // 8. LFT / 팀원 모집 게시판
+        window.handleRecruitSubmit = async function(e) {
+            e.preventDefault();
+            const item = {
+                id: 'rec-' + Date.now(),
+                type: document.getElementById('rec-type').value,
+                division: document.getElementById('rec-division').value,
+                author: document.getElementById('rec-author').value.trim(),
+                contact: document.getElementById('rec-contact').value.trim(),
+                role: document.getElementById('rec-role').value.trim(),
+                msg: document.getElementById('rec-msg').value.trim()
+            };
+            RECRUIT_DATA.unshift(item);
+            await saveDoc('recruit', item.id, item);
+            e.target.reset();
+            renderRecruit();
+        };
+
+        window.filterRecruit = function(type) {
+            currentRecruitFilter = type;
+            document.querySelectorAll('.rec-filter-btn').forEach(btn => {
+                if (btn.dataset.type === type) {
+                    btn.className = 'rec-filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-vhx-pink text-vhx-navy transition-all';
+                } else {
+                    btn.className = 'rec-filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-vhx-card text-slate-300 border border-vhx-border hover:text-white transition-all';
+                }
+            });
+            renderRecruit();
+        };
+
+        function renderRecruit() {
+            const container = document.getElementById('recruit-list');
+            if (!container) return;
+            const list = currentRecruitFilter === 'all' ? RECRUIT_DATA : RECRUIT_DATA.filter(r => r.type === currentRecruitFilter);
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-vhx-card border border-dashed border-vhx-border rounded-2xl p-10 text-center text-slate-400 text-sm">등록된 LFT / 팀원 모집 글이 없습니다. 위 양식에서 첫 글을 등록해보세요!</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(r => `
+                <div class="bg-vhx-card border border-vhx-border rounded-2xl p-5 space-y-3 vhx-border-glow transition-all">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded text-[11px] font-black ${r.type === 'LFT' ? 'bg-vhx-blue/20 text-vhx-blue' : 'bg-vhx-pink/20 text-vhx-pink'}">${r.type}</span>
+                            <span class="px-2.5 py-1 rounded text-[11px] font-bold bg-vhx-navy text-slate-300 border border-vhx-border">${r.division} 등급</span>
+                        </div>
+                        <span class="text-xs font-bold text-slate-400"><i class="fa-brands fa-discord mr-1 text-vhx-blue"></i>${r.contact}</span>
+                    </div>
+                    <div>
+                        <div class="text-base font-black text-white">${r.author} <span class="text-xs font-semibold text-vhx-pink ml-1">${r.role}</span></div>
+                        <p class="text-xs text-slate-300 mt-1">${r.msg}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 9. 스크림 매칭 게시판
+        window.handleScrimSubmit = async function(e) {
+            e.preventDefault();
+            const item = {
+                id: 'scrim-' + Date.now(),
+                team: document.getElementById('scrim-team').value.trim(),
+                division: document.getElementById('scrim-division').value,
+                time: document.getElementById('scrim-time').value.trim(),
+                map: document.getElementById('scrim-map').value.trim(),
+                contact: document.getElementById('scrim-contact').value.trim()
+            };
+            SCRIM_DATA.unshift(item);
+            await saveDoc('scrim', item.id, item);
+            e.target.reset();
+            renderScrim();
+        };
+
+        function renderScrim() {
+            const container = document.getElementById('scrim-list');
+            if (!container) return;
+            if (SCRIM_DATA.length === 0) {
+                container.innerHTML = `<div class="bg-vhx-card border border-dashed border-vhx-border rounded-2xl p-10 text-center text-slate-400 text-sm">등록된 스크림 모집 글이 없습니다. 연습 경기가 필요하면 위에서 바로 등록해보세요!</div>`;
+                return;
+            }
+
+            container.innerHTML = SCRIM_DATA.map(s => `
+                <div class="bg-vhx-card border border-vhx-border rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 vhx-border-glow transition-all">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded text-[11px] font-black bg-vhx-blue text-vhx-navy">${s.division}</span>
+                            <span class="text-base font-black text-white">${s.team}</span>
+                        </div>
+                        <div class="text-xs text-slate-300">일시: <strong class="text-white">${s.time}</strong> · 맵/판수: <strong class="text-vhx-pink">${s.map}</strong></div>
+                    </div>
+                    <div class="px-4 py-2 rounded-lg bg-vhx-navy border border-vhx-border text-xs font-bold text-vhx-blue">
+                        <i class="fa-brands fa-discord mr-1.5"></i>문의: ${s.contact}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.closeSuccessModal = function() {
+            const modal = document.getElementById('success-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // 초기화 실행
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadSessionState();
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            updateAuthUI();
+            renderTeams();
+            renderMyTeam();
+            renderPlayers();
+            renderRecruit();
+            renderScrim();
+            await initCloudStorage();
+        });
+    </script>
+</body>
+</html>
